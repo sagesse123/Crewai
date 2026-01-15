@@ -1,0 +1,54 @@
+retrieve_articles:
+  description: >
+    Rechercher des articles récents (2023–2025) liés au thème fourni.
+    Sélectionner uniquement des sources crédibles.
+  expected_output: >
+    Une liste structurée d’articles contenant :
+    - titre
+    - auteurs
+    - année
+    - source
+    - URL
+  agent: article_retriever
+
+read_articles:
+  description: >
+    Lire le contenu complet des articles fournis,
+    nettoyer le texte et structurer les sections clés.
+  expected_output: >
+    Pour chaque article :
+    - abstract
+    - méthodologie
+    - résultats
+    - conclusion
+  agent: content_reader
+  context:
+    - retrieve_articles
+
+summarize_articles:
+  description: >
+    Générer un résumé structuré et fidèle à partir
+    du contenu analysé.
+  expected_output: >
+    Pour chaque article :
+    - résumé court (5–6 lignes)
+    - résumé technique
+    - contributions principales
+    - limites
+  agent: summarizer
+  context:
+    - read_articles
+
+review_summary:
+  description: >
+    Vérifier la qualité scientifique et la cohérence
+    des résumés produits.
+  expected_output: >
+    Un résumé validé incluant :
+    - corrections éventuelles
+    - avertissements méthodologiques
+    - appréciation globale
+  agent: critic
+  context:
+    - summarize_articles
+
