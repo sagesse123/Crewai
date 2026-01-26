@@ -1,6 +1,6 @@
 retrieve_articles:
   description: >
-    Rechercher des articles récents (2023–2025) liés au thème fourni.
+    Rechercher des articles récents (2023–2025) liés au thème fourni{research_topic}.
     Sélectionner uniquement des sources crédibles.
   expected_output: >
     Une liste structurée d’articles contenant :
@@ -13,8 +13,8 @@ retrieve_articles:
 
 read_articles:
   description: >
-    Lire le contenu complet des articles fournis,
-    nettoyer le texte et structurer les sections clés.
+    Lire le contenu complet des articles fournis {pdf},
+    nettoyer le texte et structurer les sections clés {reading_instructions}.
   expected_output: >
     Pour chaque article :
     - abstract
@@ -27,11 +27,11 @@ read_articles:
 
 summarize_articles:
   description: >
-    Générer un résumé structuré et fidèle à partir
+    Générer un résumé structuré et fidèle à partir {summary_guidelines}
     du contenu analysé.
   expected_output: >
     Pour chaque article :
-    - résumé court (5–6 lignes)
+    - résumé court (10–20 lignes)
     - résumé technique
     - contributions principales
     - limites
@@ -42,7 +42,7 @@ summarize_articles:
 review_summary:
   description: >
     Vérifier la qualité scientifique et la cohérence
-    des résumés produits.
+    des résumés produits {review_criteria}.
   expected_output: >
     Un résumé validé incluant :
     - corrections éventuelles

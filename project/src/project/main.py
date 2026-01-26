@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 import sys
 import warnings
-
 from datetime import datetime
+from pathlib import Path
 
 from project.crew import Project
 
@@ -13,13 +13,42 @@ warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 # Replace with inputs you want to test with, it will automatically
 # interpolate any tasks and agents information
 
-def run():
+def run(timeout=3):
     """
     Run the crew.
     """
+    def get_pdf_paths(pdf_dir="pdfs"):
+        """
+        Retourne automatiquement tous les chemins PDF du dossier.
+        """
+        pdf_dir = Path(pdf_dir)
+        if not pdf_dir.exists():
+            raise FileNotFoundError(f"PDF directory '{pdf_dir}' does not exist")
+
+        pdfs = [str(pdf) for pdf in pdf_dir.glob("*.pdf")]
+
+        if not pdfs:
+            raise ValueError(f"No PDF files found in '{pdf_dir}'")
+
+        return pdfs
+
     inputs = {
-        'topic': 'AI LLMs',
-        'current_year': str(datetime.now().year)
+        "research_topic": "Causal discovery in multivariate time series",
+
+        "pdf": get_pdf_paths("arxiv_pdfs"),
+
+        "reading_instructions": (
+            "Extract main contribution, methodology, mathematical formulation, "
+            "datasets, and limitations from each paper."
+        ),
+
+        "summary_guidelines": (
+            "Produce structured Markdown summaries with technical depth."
+        ),
+
+        "review_criteria": (
+            "Check correctness, clarity, and scientific rigor."
+        )
     }
 
     try:
@@ -32,8 +61,11 @@ def train():
     """
     Train the crew for a given number of iterations.
     """
+    query = "machine learning transformers"
+    articles = "machine learning transformers"
     inputs = {
-        "topic": "AI LLMs",
+        "articles": articles,
+        "query": query,
         'current_year': str(datetime.now().year)
     }
     try:
@@ -56,9 +88,12 @@ def test():
     """
     Test the crew execution and returns the results.
     """
+    query = "machine learning transformers"
+    articles = "machine learning transformers"
     inputs = {
-        "topic": "AI LLMs",
-        "current_year": str(datetime.now().year)
+        "articles": articles,
+        "query": query,
+        'current_year': str(datetime.now().year)
     }
 
     try:
@@ -81,10 +116,12 @@ def run_with_trigger():
     except json.JSONDecodeError:
         raise Exception("Invalid JSON payload provided as argument")
 
+    query = "machine learning transformers"
+    articles = "machine learning transformers"
     inputs = {
-        "crewai_trigger_payload": trigger_payload,
-        "topic": "",
-        "current_year": ""
+        "articles": articles,
+        "query": query,
+        'current_year': str(datetime.now().year)
     }
 
     try:
@@ -92,3 +129,7 @@ def run_with_trigger():
         return result
     except Exception as e:
         raise Exception(f"An error occurred while running the crew with trigger: {e}")
+
+
+if __name__ == "__main__":
+    run(timeout=3)

@@ -1,24 +1,47 @@
 
 import os
+import litellm
 from crewai import Agent, Task, Crew
 from crewai_tools import ScrapeWebsiteTool
 from langchain_community.llms import Ollama
 
-llm = Ollama(
-    model="qwen2.5:0.5b",
-    base_url="http://localhost:11434",
-    temperature=0.6
-)
+from litellm import completion
+
+os.environ["OPENROUTER_API_KEY"] = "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"
+messages=[{"role": "user", "content": "Bonjour, comment ça va ?"}]
+mistral_llm = completion(
+            model="openrouter/google/palm-2-chat-bison",
+            messages=messages,
+            transforms = [""],
+            route= ""
+        )
+
+# Création du LLM
 
 
 # Clé OpenAI (ou via variable d'environnement)
-# os.environ["OPENAI_API_KEY"] = "sk-..."  # Déjà défini si besoin
+# os.environ["OPENAI_API_KEY"] = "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"  # Déjà défini si besoin
 # os.environ["OPENAI_MODEL_NAME"] = "gpt-3.5-turbo"
 # os.environ["OPENAI_MODEL_KEY"] = 
 # mon_llm = Llm(
 #     model = "ollama/quen2.5:0.5",
 #     base_url = "http://127.0.0.1:11434"
 # )
+messages = [
+    {"role": "system", "content": "You are a helpful assistant."},
+    {"role": "user", "content": "Explain the CrewAI kickoff process."}
+]
+os.environ["OPENROUTER_API_KEY"] = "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"
+llm_response = litellm.completion(
+    model="openrouter/mistralai/mistral-small-creative",
+    provider="openrouter",   # <-- c'est ça qui manquait
+    messages=messages,
+    transforms=[],
+    route="fallback"
+)
+
+
+
 # Agent support client
 support_agent = Agent(
     role="Senior Support Representative",
@@ -28,8 +51,8 @@ support_agent = Agent(
         "You always provide well-structured, sourced and complete answers. "
         "You never assume missing information."
     ),
+     llm=mistral_llm,
     allow_delegation=False,  # ne délègue pas
-    llm = llm,
     verbose=True
 )
 
@@ -41,7 +64,7 @@ qa_agent = Agent(
         "You review support answers before they are sent to customers. "
         "You improve clarity, completeness, tone and correctness."
     ),
-    llm = llm,
+     llm=mistral_llm,
     verbose=True
 )
 
@@ -94,7 +117,7 @@ crew = Crew(
     agents=[support_agent, qa_agent],
     tasks=[resolve_inquiry, quality_review],
     memory=False,   # 🧠 mémoire partagée
-    verbose=2
+    verbose=True
 )
 
 # -----------------------------
